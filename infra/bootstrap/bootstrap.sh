@@ -7,6 +7,7 @@ LOCATION=francecentral
 REPO=bach47-lab/azure-landing-zone
 RG=rg-alz-tfstate
 ENVFILE="$HOME/.alz-bootstrap.env"
+PREFIX=$(gh api repos/$REPO/actions/oidc/customization/sub --jq .sub_claim_prefix)
 
 SUB=$(az account show --query id -o tsv)
 TENANT=$(az account show --query tenantId -o tsv)
@@ -57,8 +58,8 @@ done
 echo "== pipeline identities"
 PLAN_APPID=$(identity alz-github-plan)
 APPLY_APPID=$(identity alz-github-apply)
-fedcred "$PLAN_APPID" github-pull-request "repo:$REPO:pull_request"
-fedcred "$APPLY_APPID" github-env-production "repo:$REPO:environment:production"
+fedcred "$PLAN_APPID" github-pull-request "$PREFIX:pull_request"
+fedcred "$APPLY_APPID" github-env-production "$PREFIX:environment:production"
 sleep 20
 PLAN_SP=$(az ad sp show --id "$PLAN_APPID" --query id -o tsv)
 APPLY_SP=$(az ad sp show --id "$APPLY_APPID" --query id -o tsv)
