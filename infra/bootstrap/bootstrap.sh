@@ -38,12 +38,12 @@ fedcred() { # appId name subject
 }
 
 echo "== state storage"
-az group create --name "$RG" --location "$LOCATION" --tags project=azure-landing-zone purpose=terraform-state -o none
+az group create --name "$RG" --location "$LOCATION" --tags project=azure-landing-zone purpose=terraform-state environment=platform owner=bach47-lab -o none
 if ! az storage account show --name "$SA" --resource-group "$RG" >/dev/null 2>&1; then
   az storage account create --name "$SA" --resource-group "$RG" --location "$LOCATION" \
     --sku Standard_LRS --kind StorageV2 --min-tls-version TLS1_2 \
     --allow-blob-public-access false --allow-shared-key-access false \
-    --tags project=azure-landing-zone purpose=terraform-state -o none
+    --tags project=azure-landing-zone purpose=terraform-state environment=platform owner=bach47-lab -o none
 fi
 az storage account blob-service-properties update --account-name "$SA" --resource-group "$RG" \
   --enable-versioning true --enable-delete-retention true --delete-retention-days 14 -o none
