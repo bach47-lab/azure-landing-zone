@@ -44,4 +44,4 @@ jobs:
       - name: Plan
         run: terraform plan -input=false -no-color -out=tfplan
       - name: Apply the saved plan
-        run: terraform apply -input=false -no-color tfplan
+        run: terraform apply -input=false -no-color -parallelism=1 tfplan
