@@ -3,9 +3,6 @@ name: terraform-plan
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "infra/platform/**"
-      - ".github/workflows/terraform-*.yml"
 
 permissions:
   id-token: write
