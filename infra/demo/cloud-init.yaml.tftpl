@@ -1,0 +1,71 @@
+#cloud-config
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+write_files:
+  - path: /opt/lakeside/docker-compose.yml
+    permissions: "0644"
+    content: |
+      services:
+        spring-boot-admin:
+          image: ghcr.io/${owner}/lakeside-spring-boot-admin:latest
+          restart: on-failure
+          ports: ["9000:9000"]
+        customer-core:
+          image: ghcr.io/${owner}/lakeside-customer-core:latest
+          restart: on-failure
+          environment:
+            - SPRING_BOOT_ADMIN_CLIENT_URL=http://spring-boot-admin:9000
+          ports: ["8110:8110"]
+        customer-management-backend:
+          image: ghcr.io/${owner}/lakeside-customer-management-backend:latest
+          restart: on-failure
+          depends_on: [customer-core]
+          environment:
+            - CUSTOMERCORE_BASEURL=http://customer-core:8110
+            - SPRING_BOOT_ADMIN_CLIENT_URL=http://spring-boot-admin:9000
+          ports: ["8100:8100"]
+        customer-management-frontend:
+          image: ghcr.io/${owner}/lakeside-customer-management-frontend:latest
+          restart: on-failure
+          depends_on: [customer-management-backend]
+          ports: ["3020:80"]
+        policy-management-backend:
+          image: ghcr.io/${owner}/lakeside-policy-management-backend:latest
+          restart: on-failure
+          depends_on: [customer-core]
+          environment:
+            - CUSTOMERCORE_BASEURL=http://customer-core:8110
+            - SPRING_BOOT_ADMIN_CLIENT_URL=http://spring-boot-admin:9000
+          ports: ["8090:8090", "61613:61613", "61616:61616"]
+        policy-management-frontend:
+          image: ghcr.io/${owner}/lakeside-policy-management-frontend:latest
+          restart: on-failure
+          depends_on: [policy-management-backend]
+          ports: ["3010:80"]
+        customer-self-service-backend:
+          image: ghcr.io/${owner}/lakeside-customer-self-service-backend:latest
+          restart: on-failure
+          depends_on: [customer-core, policy-management-backend]
+          environment:
+            - CUSTOMERCORE_BASEURL=http://customer-core:8110
+            - POLICYMANAGEMENT_TCPBROKERBINDADDRESS=tcp://policy-management-backend:61616
+            - SPRING_BOOT_ADMIN_CLIENT_URL=http://spring-boot-admin:9000
+          ports: ["8080:8080"]
+        customer-self-service-frontend:
+          image: ghcr.io/${owner}/lakeside-customer-self-service-frontend:latest
+          restart: on-failure
+          depends_on: [customer-self-service-backend, customer-management-backend, policy-management-backend]
+          ports: ["3000:80"]
+        risk-management-server:
+          image: ghcr.io/${owner}/lakeside-risk-management-server:latest
+          restart: on-failure
+          depends_on: [policy-management-backend]
+          environment:
+            - ACTIVEMQ_HOST=policy-management-backend
+            - ACTIVEMQ_PORT=61613
+          ports: ["50051:50051"]
+runcmd:
+  - systemctl enable --now docker
+  - cd /opt/lakeside && docker compose up -d
