@@ -11,39 +11,11 @@ The platform foundation that exists before any application is deployed: manageme
 | Azure Policy assignments | Deployed, audit mode |
 | Hub and spoke network, NSGs, peering | Deployed |
 | Monthly budget with email alerts | Deployed |
-| Workload demo (branch `stage-5-lakeside-demo`) | Written, not deployed |
+| Workload demo (`infra/demo`) | Written, not deployed |
 
-## Management groups and policies
+## Architecture
 
-```mermaid
-flowchart TB
-    T["Tenant root"] --> ALZ["mg-alz"]
-    ALZ --> PLAT["Platform"]
-    ALZ --> LZ["Landing Zones"]
-    ALZ --> SBX["Sandbox"]
-    ALZ --> DEC["Decommissioned"]
-    PLAT --> ID["Identity"]
-    PLAT --> MGT["Management"]
-    PLAT --> CON["Connectivity"]
-    LZ --> CORP["Corp"]
-    LZ --> ONL["Online"]
-    CORP --> SUB["Subscription"]
-    ALZ -. "allowed locations" .-> SUB
-    LZ -. "required tags, deny public IP, NSG audit" .-> SUB
-```
-
-## Network
-
-```mermaid
-flowchart LR
-    subgraph HUB["Hub 10.0.0.0/22"]
-        HS["snet-shared + NSG"]
-    end
-    subgraph SPOKE["Spoke lakeside 10.1.0.0/22"]
-        SA["snet-app + NSG"]
-    end
-    HUB <-->|peering| SPOKE
-```
+![Architecture of the landing zone](docs/img/architecture.svg)
 
 ## Pipeline
 
