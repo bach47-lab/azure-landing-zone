@@ -9,17 +9,22 @@ permissions:
   pull-requests: read
 
 jobs:
-  scan:
+  checkov:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: bridgecrewio/checkov-action@v12
         with:
           directory: infra
           framework: terraform
           soft_fail: true
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
